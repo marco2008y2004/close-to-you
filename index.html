@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>luciana , close to you</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:400,700&display=swap" rel="stylesheet">
+</head>
+<body>
+    
+    <div id="night-sky"></div>
+    <div id="galaxy"></div>
+    <div id="stars-container"></div>
+    
+    <!-- CANVAS PARA FRASES DE FONDO -->
+    <canvas id="frases-canvas"></canvas>
+    
+    <div class="moon"></div>
+    
+    <div class="simpson-silhouette"></div>
+    
+    <div class="player-container">
+        <div class="player-header">
+            <span class="icon">▶</span> Playing now Luciana
+        </div>
+        
+        <div class="album-art">
+            <img src="hablate_de_mi.avif" alt="Portada del álbum" class="album-img">
+            <div class="album-shadow"></div>
+        </div>
+        
+        <div class="song-info">
+            <div class="song-title">(They Long To Be) Close To You</div>
+            <div class="artist-name">FOR YOU LUCIANA</div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar"></div>
+        </div>
+        
+        <div class="time-info">
+            <span>1:15</span>
+            <span>3:40</span>
+        </div>
+        
+        <div class="controls">
+            <button class="control-btn">⏮</button>
+            <button class="control-btn play-btn">▶</button>
+            <button class="control-btn">⏭</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+const frases = [
+    "Eres mi canción favorita",
+    "Siempre brillas, Luciana",
+    "Tu sonrisa ilumina mi mundo",
+    "Gracias por existir",
+    "Eres magia",
+    "Contigo todo es mejor",
+    "Te pienso bonito",
+    "Eres mi inspiración",
+    "Nunca dejes de soñar",
+    "Te quiero mucho",
+    "Eres única",
+    "Siempre en mi corazón"
+];
+
+// CONFIGURACIÓN DEL CANVAS
+const canvas = document.getElementById('frases-canvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+// OBJETO FRASE FLOTANTE
+class FraseFlotante {
+    constructor() {
+        this.reset();
+    }
+    reset() {
+        this.text = frases[Math.floor(Math.random() * frases.length)];
+        this.x = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+        this.y = canvas.height + Math.random() * 100;
+        this.speed = 0.4 + Math.random() * 0.7;
+        this.opacity = 0.45 + Math.random() * 0.25;
+        this.color = "#fffde0";
+        this.font = "italic 2.2em Montserrat, Inter, sans-serif";
+        this.angle = Math.random() * Math.PI * 2;
+        this.amp = 20 + Math.random() * 30;
+    }
+    update() {
+        this.y -= this.speed;
+        this.x += Math.sin(this.angle + this.y / 80) * 0.5;
+        if (this.y < -40) {
+            this.reset();
+        }
+    }
+    draw(ctx) {
+        ctx.save();
+        ctx.globalAlpha = this.opacity;
+        ctx.font = this.font;
+        ctx.fillStyle = this.color;
+        ctx.shadowColor = "#ffe066";
+        ctx.shadowBlur = 18;
+        ctx.fillText(this.text, this.x, this.y + Math.sin(this.angle + this.y / 60) * this.amp);
+        ctx.restore();
+    }
+}
+
+// CREAR FRASES FLOTANTES
+const frasesFlotantes = [];
+for (let i = 0; i < 14; i++) {
+    frasesFlotantes.push(new FraseFlotante());
+}
+
+let mostrarFrases = false;
+
+function animarFrases() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (mostrarFrases) {
+        for (const frase of frasesFlotantes) {
+            frase.update();
+            frase.draw(ctx);
+        }
+    }
+    requestAnimationFrame(animarFrases);
+}
+animarFrases();
+
+// MOSTRAR FRASES SOLO CUANDO SE LE DA PLAY
+const playBtn = document.querySelector('.play-btn');
+let isPlaying = false;
+
+playBtn.addEventListener('click', function() {
+    isPlaying = !isPlaying;
+    mostrarFrases = isPlaying;
+    playBtn.textContent = isPlaying ? "⏸" : "▶";
+});
+</script>
+
+<style>
+#frases-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw !important;
+    height: 100vh !important;
+    pointer-events: none;
+    z-index: 10;
+}
+</style>
+</body>
+</html>
